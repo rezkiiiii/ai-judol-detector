@@ -1,5 +1,7 @@
 # 🛡️ AI Spam Detector (Judol Detection)
 
+<img width="1919" height="864" alt="image" src="https://github.com/user-attachments/assets/34d7e3cc-ca1c-4af7-a33f-32f759884819" />
+
 Aplikasi berbasis web profesional untuk mendeteksi komentar spam promosi judi online (Judol) menggunakan model **AI IndoBERT v2**. Website ini dirancang dengan estetika **Glassmorphism** dan performa tinggi menggunakan **FastAPI**.
 
 ## ✨ Fitur Utama
