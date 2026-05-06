@@ -51,4 +51,3 @@ Proyek ini dikonfigurasi untuk berjalan di Hugging Face Spaces menggunakan Docke
 Model ini menggunakan **IndoBERT v2** yang telah di-fine-tune untuk mendeteksi pola bahasa promosi judi online yang sering menggunakan simbol unik, emoji berlebihan, dan kata-kata slang.
 
 ---
-Dibuat dengan ❤️ untuk ekosistem internet Indonesia yang lebih bersih.
