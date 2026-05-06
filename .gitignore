@@ -1,0 +1,12 @@
+__pycache__/
+.env
+.venv
+env/
+venv/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+data/
+deployment/model/
+*.zip
+*.log

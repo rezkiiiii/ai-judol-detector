@@ -1,0 +1,12 @@
+{
+  "id2label": {
+    "0": "Normal",
+    "1": "Judol"
+  },
+  "label2id": {
+    "Normal": 0,
+    "Judol": 1
+  },
+  "model_name": "XLM-RoBERTa v2",
+  "max_length": 128
+}

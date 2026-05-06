@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Spam Detector — Enterprise Security</title>
+    <meta name="description" content="Detect spam and gambling promotion comments using AI-powered NLP models.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='red' stroke-width='2'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ==================== SIDEBAR ==================== -->
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon-wrap">
+            <span class="material-symbols-outlined text-white" style="font-size: 24px;">shield_person</span>
+        </div>
+        <div>
+            <h2>AI Spam Detector</h2>
+            <p>Enterprise Security</p>
+        </div>
+    </div>
+
+    <ul class="nav-menu">
+        <li class="nav-item active" data-page="home" onclick="navigateTo('home')">
+            <span class="material-symbols-outlined nav-icon">home</span> <span>Home</span>
+        </li>
+        <li class="nav-item" data-page="batch" onclick="navigateTo('batch')">
+            <span class="material-symbols-outlined nav-icon">analytics</span> <span>Batch Analysis</span>
+        </li>
+        <li class="nav-item" data-page="history" onclick="navigateTo('history')">
+            <span class="material-symbols-outlined nav-icon">history</span> <span>History</span>
+        </li>
+    </ul>
+
+    <div class="sidebar-bottom">
+        <div class="theme-toggle-neu" id="theme-toggle" onclick="toggleTheme()">
+            <div class="theme-text theme-text-dark">DARK<br>MODE</div>
+            <div class="theme-text theme-text-light">LIGHT<br>MODE</div>
+            <div class="theme-knob" id="theme-knob">
+                <span class="material-symbols-outlined knob-icon" id="knob-icon">dark_mode</span>
+            </div>
+        </div>
+        <li class="nav-item sidebar-btn-help" data-page="help" onclick="navigateTo('help')">
+            <span class="material-symbols-outlined nav-icon">help</span> <span>Help</span>
+        </li>
+    </div>
+</nav>
+
+<!-- ==================== MAIN CONTENT ==================== -->
+<main class="main-content" id="main-content">
+
+    <!-- ========== HOME PAGE ========== -->
+    <section id="page-home" class="page active">
+        <div class="page-hero">
+            <h1>Detect <span class="text-accent">Spam</span> Intelligently</h1>
+            <p class="hero-subtitle">Paste any YouTube comment below to instantly analyze its intent, uncover hidden manipulative keywords, and determine its AI confidence score.</p>
+        </div>
+
+        <!-- Input Tabs -->
+        <div class="input-tabs">
+            <button class="input-tab active" onclick="switchInputMode('single')">💬 Single Comment</button>
+            <button class="input-tab" onclick="switchInputMode('youtube')">🎬 YouTube URL</button>
+        </div>
+
+        <!-- Single Comment Input -->
+        <div id="input-single" class="input-card">
+            <label class="input-label">INPUT COMMENT</label>
+            <textarea id="comment-input" placeholder="Check out this crazy hack for MAXWIN slots! Click my bio link for free spins!! 🤑🎰🔥 #slot #maxwin" rows="6"></textarea>
+            <div class="input-footer">
+                <span class="char-count"><span id="char-count">0</span> characters</span>
+                <button class="btn-analyze" id="btn-analyze" onclick="analyzeComment()">
+                    <span class="btn-icon">🤖</span> Analyze Comment
+                </button>
+            </div>
+        </div>
+
+        <!-- YouTube URL Input -->
+        <div id="input-youtube" class="input-card" style="display:none;">
+            <label class="input-label">YOUTUBE VIDEO URL</label>
+            <input type="text" id="youtube-url" class="yt-input" placeholder="https://www.youtube.com/watch?v=...">
+            <label class="input-label" style="margin-top:12px; display:flex; align-items:center; gap:6px;">
+                YOUTUBE API KEY
+                <span class="material-symbols-outlined help-icon" onclick="showYoutubeHelp()">help</span>
+            </label>
+            <input type="password" id="youtube-api-key" class="yt-input" placeholder="Masukkan API Key dari Google Cloud Console">
+            <div class="input-footer">
+                <span class="char-count">Fetches up to 50 comments</span>
+                <button class="btn-analyze" id="btn-youtube" onclick="fetchYouTube()">
+                    <span class="btn-icon">🔍</span> Fetch & Analyze
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loading" class="loading-container" style="display:none;">
+            <div class="spinner"></div>
+            <p>AI sedang menganalisis...</p>
+        </div>
+
+        <!-- Single Result -->
+        <div id="result-single" class="result-section" style="display:none;">
+            <div class="result-grid">
+                <!-- Left: Score Circle -->
+                <div class="result-card score-card">
+                    <div class="threat-badge" id="threat-badge">⚠️ High Threat</div>
+                    <div class="score-label">AI CONFIDENCE SCORE</div>
+                    <div class="score-circle-wrap">
+                        <svg class="score-svg" viewBox="0 0 200 200">
+                            <circle cx="100" cy="100" r="82" fill="none" stroke="#2a2a2a" stroke-width="10"/>
+                            <circle id="score-arc" cx="100" cy="100" r="82" fill="none" stroke="#ff5540" stroke-width="10"
+                                stroke-dasharray="515.22" stroke-dashoffset="515.22" stroke-linecap="round"
+                                transform="rotate(-90 100 100)" style="transition: stroke-dashoffset 1.2s ease;"/>
+                            <text id="score-number" x="100" y="98" text-anchor="middle" fill="#ff5540"
+                                font-size="44" font-weight="700" font-family="Inter">0</text>
+                            <text id="score-pct" x="148" y="82" fill="#ff5540" font-size="20" font-weight="600"
+                                font-family="Inter">%</text>
+                            <text id="score-status" x="100" y="128" text-anchor="middle" fill="#ffb4ab"
+                                font-size="15" font-weight="700" letter-spacing="2" font-family="Inter">SPAM</text>
+                        </svg>
+                    </div>
+                    <p class="score-desc" id="score-desc">High probability of promotional spam or manipulative link sharing.</p>
+                </div>
+
+                <!-- Right: Breakdown + Interpretation -->
+                <div class="result-right">
+                    <div class="result-card breakdown-card">
+                        <div class="breakdown-title">ANALYSIS BREAKDOWN</div>
+                        <div class="breakdown-row">
+                            <span>🔗 Suspicious Links</span>
+                            <span class="breakdown-val" id="bd-links">None</span>
+                        </div>
+                        <div class="breakdown-divider"></div>
+                        <div class="breakdown-row">
+                            <span>😠 Sentiment Analysis</span>
+                            <span class="breakdown-val" id="bd-sentiment">Neutral</span>
+                        </div>
+                        <div class="breakdown-divider"></div>
+                        <div class="breakdown-row">
+                            <span>🤖 Language Model</span>
+                            <span class="breakdown-val accent" id="bd-model">v2 Active</span>
+                        </div>
+                    </div>
+
+                    <div class="result-card interp-card">
+                        <div class="interp-header">
+                            <span>🧠 <strong>AI Interpretation</strong></span>
+                            <span class="interp-toggle" onclick="toggleInterp()">Hide Details</span>
+                        </div>
+                        <div class="interp-body" id="interp-body">
+                            <div class="interp-col">
+                                <div class="interp-label">ORIGINAL TEXT</div>
+                                <div class="interp-text" id="interp-original"></div>
+                            </div>
+                            <div class="interp-col">
+                                <div class="interp-label">HIGHLIGHTED THREATS</div>
+                                <div class="interp-text" id="interp-highlighted"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- YouTube Results -->
+        <div id="result-youtube" class="result-section" style="display:none;">
+            <div class="page-header-row" style="margin-bottom:16px;">
+                <h2 class="yt-title" id="yt-video-title"></h2>
+                <button class="btn-download" id="btn-download-yt" onclick="downloadYtCSV()">📥 Download CSV</button>
+            </div>
+            <div class="batch-stats" id="yt-stats"></div>
+            <div class="logs-card">
+                <div class="logs-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                    <h3 style="font-size:16px; font-weight:600;">Comment Logs</h3>
+                    <span class="view-all" id="yt-view-all" onclick="expandYt()">View All</span>
+                </div>
+                <div class="logs-table-wrap">
+                    <table class="logs-table" id="yt-table">
+                        <thead>
+                            <tr><th>CONTENT SNIPPET</th><th>AUTHOR</th><th>CONFIDENCE</th><th>STATUS</th></tr>
+                        </thead>
+                        <tbody id="yt-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== BATCH ANALYSIS PAGE ========== -->
+    <section id="page-batch" class="page">
+        <div class="page-header-row">
+            <div>
+                <h1>Batch Analysis</h1>
+                <p class="page-subtitle">Upload and process large datasets for AI threat detection.</p>
+            </div>
+            <button class="btn-download" id="btn-download-csv" onclick="downloadBatchCSV()" style="display:none;">
+                📥 Download Processed CSV
+            </button>
+        </div>
+
+        <div class="batch-grid">
+            <div class="upload-card" id="upload-area">
+                <div class="upload-inner" id="drop-zone">
+                    <div class="upload-icon">☁️</div>
+                    <h3>Drag & Drop CSV</h3>
+                    <p>Upload your comment logs for batch processing. Max file size: 50MB.</p>
+                    <button class="btn-browse" onclick="document.getElementById('file-input').click()">Browse Files</button>
+                    <input type="file" id="file-input" accept=".csv,.xlsx,.xls" style="display:none;" onchange="handleFileUpload(this)">
+                </div>
+            </div>
+
+            <div class="stats-col">
+                <div class="stat-card">
+                    <div class="stat-title">TOTAL SCANNED</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                </div>
+                <div class="stat-card stat-spam">
+                    <div class="stat-title">SPAM DETECTED</div>
+                    <div class="stat-value-row">
+                        <span class="stat-value accent" id="stat-spam">0</span>
+                        <span class="stat-pct" id="stat-spam-pct">0%</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">ACCURACY RATE</div>
+                    <div class="stat-value" id="stat-accuracy">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="batch-bottom" id="batch-bottom" style="display:none;">
+            <div class="chart-card">
+                <h3>Distribution</h3>
+                <div class="donut-wrap">
+                    <canvas id="donut-chart" width="220" height="220"></canvas>
+                    <div class="donut-center">
+                        <span class="donut-pct" id="donut-pct">0%</span>
+                        <span class="donut-label">Safe</span>
+                    </div>
+                </div>
+                <div class="chart-legend">
+                    <span><i class="dot dot-safe"></i> Normal</span>
+                    <span><i class="dot dot-spam"></i> Spam</span>
+                </div>
+            </div>
+
+            <div class="logs-card">
+                <div class="logs-header">
+                    <h3>Recent Analysis Logs</h3>
+                    <span class="view-all" id="batch-view-all" onclick="expandBatch()">View All</span>
+                </div>
+                <div class="logs-table-wrap">
+                    <table class="logs-table">
+                        <thead>
+                            <tr><th>CONTENT SNIPPET</th><th>AUTHOR</th><th>CONFIDENCE</th><th>STATUS</th></tr>
+                        </thead>
+                        <tbody id="batch-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== HISTORY PAGE ========== -->
+    <section id="page-history" class="page">
+        <div class="page-header-row">
+            <div>
+                <h1>History</h1>
+                <p class="page-subtitle">Review past content moderation logs.</p>
+            </div>
+            <div class="history-controls">
+                <input type="text" id="history-search" class="search-input" placeholder="🔍 Search logs..." oninput="renderHistory()">
+                <button class="btn-filter" onclick="clearHistory()">🗑️ Clear All</button>
+            </div>
+        </div>
+        <div id="history-list" class="history-list">
+            <p class="empty-state">Belum ada riwayat analisis. Mulai analisis di halaman Home.</p>
+        </div>
+        <div class="load-more-wrap">
+            <button class="btn-load-more" id="btn-load-more" style="display:none;" onclick="loadMoreHistory()">Load More Logs</button>
+        </div>
+    </section>
+
+    <!-- ========== HELP PAGE ========== -->
+    <section id="page-help" class="page">
+        <div class="page-hero">
+            <h1>Help & Support</h1>
+            <p class="page-subtitle">Find answers and learn how to secure your channel.</p>
+        </div>
+
+        <h3 class="faq-heading">Frequently Asked Questions</h3>
+
+        <div class="faq-list">
+            <div class="faq-item open">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Model AI apa yang digunakan?</span>
+                    <span class="faq-chevron">▾</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Aplikasi ini menggunakan model <strong>IndoBERT v2</strong> yang telah di-fine-tune khusus untuk mendeteksi komentar promosi judi online (Judol) di YouTube. Model ini dilatih menggunakan lebih dari 18.000 komentar berlabel dan sangat ringan (~400MB) sehingga inference sangat cepat. Selain IndoBERT, kami juga menguji 4 model lain (XLM-RoBERTa, IndoBERTweet, mBERT, SEA-LION ModernBERT) untuk eksperimen SOTA.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Dari mana dataset yang digunakan?</span>
+                    <span class="faq-chevron">▸</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Dataset utama bersumber dari <strong>Kaggle</strong>, terdiri dari dua dataset scraping komentar YouTube Indonesia. Dataset pertama berisi komentar yang dikurasi dan dilabeli manual sebagai "Judol" atau "Normal". Dataset kedua merupakan tambahan untuk memperkaya variasi data. Seluruh data melewati proses cleaning yang ketat termasuk normalisasi Unicode, pembersihan emoji, dan konversi kata gaul ke bahasa baku menggunakan kamus normalisasi.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Seberapa akurat deteksi spam ini?</span>
+                    <span class="faq-chevron">▸</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Model XLM-RoBERTa v2 mencapai <strong>Macro F1 Score 99.8%</strong> pada dataset uji. Model ini mampu mendeteksi berbagai teknik obfuskasi yang digunakan spammer seperti penulisan dengan spasi (j u d o l), substitusi karakter (sl0t, g4c0r), dan penggunaan karakter Unicode eksotis. Preprocessing pipeline yang kami gunakan memastikan semua trik tersebut dinormalisasi sebelum masuk ke model.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Bagaimana cara upload file CSV untuk analisis batch?</span>
+                    <span class="faq-chevron">▸</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Buka menu <strong>Batch Analysis</strong>, lalu drag & drop file CSV atau klik "Browse Files". File CSV harus memiliki kolom bernama <code>comment</code>, <code>text</code>, <code>content</code>, atau <code>komentar</code> yang berisi teks komentar. AI akan memproses setiap baris dan memberikan label serta tingkat keyakinan. Setelah selesai, Anda bisa mendownload hasilnya dalam format CSV.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Bagaimana cara menggunakan fitur YouTube?</span>
+                    <span class="faq-chevron">▸</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Di halaman Home, pilih tab <strong>"YouTube URL"</strong>. Masukkan link video YouTube dan API Key Anda dari Google Cloud Console. Klik "Fetch & Analyze" dan AI akan mengambil hingga 50 komentar terbaru dari video tersebut, lalu menganalisis semuanya secara otomatis. Untuk mendapatkan API Key, buka <a href="https://console.cloud.google.com/" target="_blank" style="color:#ffb4a8;">Google Cloud Console</a>, aktifkan YouTube Data API v3, lalu buat credentials baru.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Apa itu preprocessing dan mengapa penting?</span>
+                    <span class="faq-chevron">▸</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Preprocessing adalah proses pembersihan teks sebelum dianalisis oleh model AI. Langkah-langkahnya meliputi: (1) Konversi ke huruf kecil, (2) Normalisasi karakter Unicode eksotis, (3) Pembersihan URL dan mention, (4) Penghapusan emoji, (5) Normalisasi kata gaul/alay ke bahasa baku menggunakan kamus berisi 5000+ kata, dan (6) Normalisasi huruf yang diulang berlebihan (misalnya "gacoooor" → "gacoor"). Tanpa preprocessing, model tidak akan bisa mengenali trik-trik obfuskasi yang digunakan spammer.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="footer">
+        © 2026 AI Spam Detector. All rights reserved.
+    </footer>
+</main>
+
+<!-- YouTube Help Modal -->
+<div id="yt-help-modal" class="modal-overlay" style="display:none;" onclick="closeYoutubeHelp()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3>Cara Mendapatkan YouTube API Key</h3>
+            <span class="material-symbols-outlined close-btn" onclick="closeYoutubeHelp()">close</span>
+        </div>
+        <div class="modal-body">
+            <ol class="help-steps">
+                <li>Buka <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a>.</li>
+                <li>Ketik <strong>"YouTube Data API v3"</strong> di kolom pencarian atas, lalu klik <strong>Enable</strong>.</li>
+                <li>Di menu sebelah kiri, pilih <strong>Credentials</strong>.</li>
+                <li>Klik <strong>+ CREATE CREDENTIALS</strong> > <strong>API Key</strong>.</li>
+                <li>Biarkan nama default (API key 1).</li>
+                <li>Di bagian <em>API restrictions</em>, pastikan hanya <strong>YouTube Data API v3</strong> yang terpilih.</li>
+                <li><strong>JANGAN CENTANG</strong> <em>Authenticate through service account</em>.</li>
+                <li>Di bagian <em>Application restrictions</em>, pilih <strong>None</strong>.</li>
+                <li>Klik <strong>Save/Create</strong>. Copy API Key yang muncul ke aplikasi ini.</li>
+            </ol>
+        </div>
+    </div>
+</div>
+
+<!-- Mobile sidebar toggle -->
+<button class="mobile-toggle" onclick="toggleSidebar()">
+    <span class="material-symbols-outlined">menu</span>
+</button>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
